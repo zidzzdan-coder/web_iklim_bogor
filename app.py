@@ -7,11 +7,6 @@ Original file is located at
     https://colab.research.google.com/drive/1IsaUHnZ9bLnlvQmXXyTK-1wF_pDIzmHL
 """
 
-!pip install -q streamlit pandas openpyxl plotly folium streamlit-folium
-!wget -q -O cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
-!chmod +x cloudflared
-print("Instalasi selesai!")
-
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -26,7 +21,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Koordinat sesuai data Excel Anda
+# Koordinat sesuai data Excel
 WILAYAH_INFO = {
     "BOGUT": {"nama": "Kota Bogor - Bogor Utara", "lat": -6.5620, "lon": 106.8170},
     "BOGTENG": {"nama": "Kota Bogor - Bogor Tengah", "lat": -6.5980, "lon": 106.8000},
@@ -88,7 +83,7 @@ def load_and_clean_data(file_path):
 try:
     df = load_and_clean_data("Data PBL Fisika Komputasi.xlsx")
 except FileNotFoundError:
-    st.error("File 'Data PBL Fisika Komputasi.xlsx' tidak ditemukan! Pastikan sudah di-upload ke menu Files Colab.")
+    st.error("File 'Data PBL Fisika Komputasi.xlsx' tidak ditemukan!")
     st.stop()
 
 # State wilayah terpilih (default: Bogor Utara)
@@ -99,7 +94,7 @@ if "wilayah_terpilih" not in st.session_state:
 st.title("🗺️ Peta Geografis & Time Series Hidrometeorologi Bogor")
 st.markdown("Klik salah satu **pin koordinat** di peta untuk memunculkan grafik *time series* dan statistik wilayah tersebut.")
 
-# Bagian 1: Peta Interaktif
+# Bagian 1: Peta Interaktif (Sudah pakai OpenStreetMap tanpa API Key)
 m = folium.Map(location=[-6.5950, 106.8000], zoom_start=11, tiles="OpenStreetMap")
 
 for kode, info in WILAYAH_INFO.items():
@@ -224,13 +219,3 @@ if not df_tampil.empty:
         )
 else:
     st.warning("Silakan pilih minimal satu tahun untuk menampilkan grafik.")
-
-import subprocess
-import time
-
-# Menyalakan server Streamlit di latar belakang
-subprocess.Popen(["streamlit", "run", "app.py", "--server.port", "8501", "--server.headless", "true"])
-time.sleep(3)
-
-# Membuka terowongan akses publik dan mencetak link-nya
-!./cloudflared tunnel --url http://localhost:8501 2>&1 | grep -o "https://.*\.trycloudflare\.com"
